@@ -1,0 +1,23 @@
+[package]
+name = "fs-object-license-expression"
+description = "FreeSynergy: the SPDX license expression as a value kind of the object contract, read by the foreign spdx crate (unchanged) in strict mode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+keywords = ["spdx", "license", "expression"]
+categories = ["parser-implementations"]
+
+[dependencies]
+# The object contract: the kind implements `Kind`, the contract makes the object.
+fs-core-objects = { version = "0.11.0", registry = "freesynergy" }
+# The foreign SPDX reader, used unchanged (no own parser): what it refuses is refused here.
+spdx = { version = "0.13", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
