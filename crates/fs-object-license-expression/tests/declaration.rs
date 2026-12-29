@@ -99,3 +99,16 @@ fn one_expression_has_one_spelling() {
         );
     }
 }
+
+#[test]
+fn a_bracket_after_a_word_has_one_spelling() {
+    let spaced = LicenseExpression::parse("MIT AND (ISC OR Apache-2.0)").expect("valid");
+    assert_eq!(
+        LicenseExpression::parse("MIT AND(ISC OR Apache-2.0)").expect("valid"),
+        spaced
+    );
+    assert_eq!(
+        LicenseExpression::parse("MIT AND( ISC OR Apache-2.0 )").expect("valid"),
+        spaced
+    );
+}

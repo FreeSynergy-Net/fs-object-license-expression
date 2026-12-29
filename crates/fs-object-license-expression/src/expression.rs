@@ -11,11 +11,32 @@ use crate::LicenseExpressionProblem;
 /// The longest text that is looked at; a longer text is refused before any parsing (the work stays bounded).
 pub const EXPRESSION_MAX: usize = 512;
 
-/// One spelling per expression: runs of white space become one space, none stands inside a bracket (`( MIT )` is `(MIT)`). Applied only to a text the
+/// One spelling per expression: runs of white space become one space, none stands inside a bracket (`( MIT )` is `(MIT)`), one stands before an opening bracket that follows a word (`AND(X)` is `AND (X)`). Applied only to a text the
 /// reader accepted; the words, their case and their order are never touched.
 fn canonical(text: &str) -> String {
-    let joined = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    joined.replace("( ", "(").replace(" )", ")")
+    let mut out = String::with_capacity(text.len());
+    let mut previous = '(';
+    for c in text
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+    {
+        let opens_after_word = c == '(' && previous != '(' && previous != ' ';
+        let word_after_close = previous == ')' && c != ')' && c != ' ';
+        if (opens_after_word || word_after_close) && !out.is_empty() {
+            out.push(' ');
+        }
+        if c == ' ' && (previous == '(' || out.is_empty()) {
+            continue;
+        }
+        if c == ')' && out.ends_with(' ') {
+            out.pop();
+        }
+        out.push(c);
+        previous = c;
+    }
+    out
 }
 
 /// A valid SPDX license expression (`MIT`, `Apache-2.0 OR MIT`, `GPL-3.0-or-later WITH GCC-exception-3.1`). Two are equal when
