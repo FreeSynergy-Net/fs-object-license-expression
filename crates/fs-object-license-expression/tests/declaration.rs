@@ -83,3 +83,19 @@ fn the_licenses_are_named_by_id_once_each_and_without_the_exception() {
         ["MIT", "Apache-2.0", "GPL-3.0-or-later"]
     );
 }
+
+#[test]
+fn one_expression_has_one_spelling() {
+    let plain = LicenseExpression::parse("(MIT OR Apache-2.0) AND ISC").expect("valid");
+    for spelled in [
+        "(MIT  OR Apache-2.0)\tAND   ISC",
+        "( MIT OR Apache-2.0 ) AND ISC",
+        " (MIT OR Apache-2.0) AND ISC\n",
+    ] {
+        assert_eq!(
+            LicenseExpression::parse(spelled).expect(spelled),
+            plain,
+            "{spelled}"
+        );
+    }
+}

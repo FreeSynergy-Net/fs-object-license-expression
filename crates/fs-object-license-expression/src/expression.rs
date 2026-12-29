@@ -11,13 +11,20 @@ use crate::LicenseExpressionProblem;
 /// The longest text that is looked at; a longer text is refused before any parsing (the work stays bounded).
 pub const EXPRESSION_MAX: usize = 512;
 
+/// One spelling per expression: runs of white space become one space, none stands inside a bracket (`( MIT )` is `(MIT)`). Applied only to a text the
+/// reader accepted; the words, their case and their order are never touched.
+fn canonical(text: &str) -> String {
+    let joined = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    joined.replace("( ", "(").replace(" )", ")")
+}
+
 /// A valid SPDX license expression (`MIT`, `Apache-2.0 OR MIT`, `GPL-3.0-or-later WITH GCC-exception-3.1`). Two are equal when
-/// their text is equal.
+/// their text is equal; the text is kept in one canonical spelling (white space only), so `MIT  OR  X` and `MIT OR X` are one value.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct LicenseExpression(String);
 
 impl LicenseExpression {
-    /// The expression written as `text` (spaces around it do not matter).
+    /// The expression written as `text` (white space is normalised, see the type).
     ///
     /// # Errors
     /// `Empty` for no text, `TooLong` over [`EXPRESSION_MAX`] bytes, `Syntax` when the foreign reader refuses it.
@@ -30,7 +37,7 @@ impl LicenseExpression {
             return Err(LicenseExpressionProblem::Empty);
         }
         spdx::Expression::parse(text).map_err(|_| LicenseExpressionProblem::Syntax)?;
-        Ok(Self(text.to_owned()))
+        Ok(Self(canonical(text)))
     }
 
     /// The expression as written.
